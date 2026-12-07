@@ -305,6 +305,25 @@ class TestTokenPersistenceAndPermissions(unittest.TestCase):
 
         self.assertFalse(self.gc.try_load_token())
 
+    def test_require_service_retries_try_load_token(self):
+        """_require_service must attempt try_load_token when service is None."""
+        mock_service = MagicMock()
+
+        def load_side_effect():
+            self.gc.service = mock_service
+            return True
+
+        with patch.object(self.gc, "try_load_token", side_effect=load_side_effect) as mock_load:
+            self.gc._require_service()
+
+        mock_load.assert_called_once()
+        self.assertIs(self.gc.service, mock_service)
+
+    def test_require_service_raises_when_unauthenticated(self):
+        """_require_service must raise RuntimeError when try_load_token returns False."""
+        with self.assertRaises(RuntimeError):
+            self.gc._require_service()
+
 
 class TestAuthGoogleCalendarCli(unittest.TestCase):
     """Verify tools/auth_google_calendar.py CLI and authenticate function."""

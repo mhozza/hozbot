@@ -76,10 +76,12 @@ class GoogleCalendar:
     def try_load_token(self) -> bool:
         """Try to load and refresh an existing token. Returns True if successful."""
         if not os.path.exists(self.token_path):
+            logger.debug("Google Calendar token file not found: %s", self.token_path)
             return False
         try:
             creds = Credentials.from_authorized_user_file(self.token_path, SCOPES)
-        except (ValueError, json.JSONDecodeError):
+        except (ValueError, json.JSONDecodeError, OSError) as e:
+            logger.warning("Failed to load Google Calendar token from %s: %s", self.token_path, e)
             return False
 
         if not creds or not creds.valid:
@@ -87,9 +89,15 @@ class GoogleCalendar:
                 try:
                     creds.refresh(Request())
                     self._save_token(creds)
-                except Exception:
+                except Exception as e:
+                    logger.warning("Failed to refresh Google Calendar token: %s", e)
                     return False
             else:
+                logger.warning(
+                    "Google Calendar token at %s is invalid and has no refresh token; "
+                    "re-run tools/auth_google_calendar.py",
+                    self.token_path,
+                )
                 return False
         else:
             try:
@@ -190,7 +198,8 @@ class GoogleCalendar:
 
     def _require_service(self):
         if self.service is None:
-            raise RuntimeError("GoogleCalendar not authenticated. Call auth_console() first.")
+            if not self.try_load_token():
+                raise RuntimeError("GoogleCalendar not authenticated. Call auth_console() first.")
 
     def list_calendars(self) -> list[dict[str, Any]]:
         """List all calendars accessible to the authenticated account."""
