@@ -2,14 +2,14 @@
 
 ## Tech Stack
 - **Language**: Python 3.13+
-- **AI Framework**: `pydantic-ai-slim` (v1.102.0) with Google Gemini models
+- **AI Framework**: `pydantic-ai-slim` (v2.70.0) with Google Gemini models
   - Chat & Digest: `gemini-4-hydrogen` (fallback: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemma-4-31b-it`, `gemma-4-26b-a4b-it`)
   - Email Check: `gemma-4-31b-it` (fallback: `gemini-3.5-flash-lite`, `gemma-4-26b-a4b-it`)
-- **Telegram**: `python-telegram-bot` v21.10
-- **Email**: `imapclient` v3.0.1 (IMAP + SSL)
-- **PDF**: `pypdf` v5.1.0
+- **Telegram**: `python-telegram-bot` v22.8
+- **Email**: `imapclient` v4.3.0 (IMAP + SSL)
+- **PDF**: `pypdf` v7.1.1
 - **Calendar**: Google Calendar API (`google-api-python-client`)
-- **Config**: `python-dotenv` v1.0.1
+- **Config**: `python-dotenv` v1.2.4
 
 ## Package Management
 - Uses **uv** as the Python package manager
